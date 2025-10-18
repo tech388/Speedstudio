@@ -46,6 +46,7 @@ interface ChatBoxProps {
   qrModalOpen: boolean;
   setQrModalOpen: (open: boolean) => void;
   handleFileUpload: () => void;
+  handlePexelsOpen?: () => void;
   setProvider?: ((provider: ProviderInfo) => void) | undefined;
   model?: string | undefined;
   setModel?: ((model: string) => void) | undefined;
@@ -264,6 +265,9 @@ export const ChatBox: React.FC<ChatBoxProps> = (props) => {
             <McpTools />
             <IconButton title="Upload file" className="transition-all" onClick={() => props.handleFileUpload()}>
               <div className="i-ph:paperclip text-xl"></div>
+            </IconButton>
+            <IconButton title="Search stock images" className="transition-all" onClick={() => props.handlePexelsOpen?.()}>
+              <div className="i-ph:image text-xl"></div>
             </IconButton>
             <IconButton
               title="Enhance prompt"

@@ -18,6 +18,7 @@ import { ImportButtons } from '~/components/chat/chatExportAndImport/ImportButto
 import { ExamplePrompts } from '~/components/chat/ExamplePrompts';
 import GitCloneButton from './GitCloneButton';
 import type { ProviderInfo } from '~/types/model';
+import PexelsImageBrowser from '~/components/ui/PexelsImageBrowser';
 import StarterTemplates from './StarterTemplates';
 import type { ActionAlert, SupabaseAlert, DeployAlert, LlmErrorAlertType } from '~/types/actions';
 import DeployChatAlert from '~/components/deploy/DeployAlert';
@@ -144,6 +145,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
     const [progressAnnotations, setProgressAnnotations] = useState<ProgressAnnotation[]>([]);
     const expoUrl = useStore(expoUrlAtom);
     const [qrModalOpen, setQrModalOpen] = useState(false);
+    const [isPexelsOpen, setIsPexelsOpen] = useState(false);
 
     useEffect(() => {
       if (expoUrl) {
@@ -310,6 +312,34 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
       input.click();
     };
 
+    const handlePexelsOpen = () => {
+      setIsPexelsOpen(true);
+    };
+
+    const handlePexelsClose = () => {
+      setIsPexelsOpen(false);
+    };
+
+    const handlePexelsImageSelect = async (imageData: { url: string; alt: string; attribution: string; filename: string }) => {
+      try {
+        // Convert the Pexels image URL to a File and base64 for the chat
+        const response = await fetch(imageData.url);
+        const blob = await response.blob();
+        const file = new File([blob], imageData.filename, { type: blob.type });
+
+        // Convert to base64 for display
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const base64Image = e.target?.result as string;
+          setUploadedFiles?.([...uploadedFiles, file]);
+          setImageDataList?.([...imageDataList, base64Image]);
+        };
+        reader.readAsDataURL(file);
+      } catch (error) {
+        console.error('Failed to add Pexels image:', error);
+      }
+    };
+
     const handlePaste = async (e: React.ClipboardEvent) => {
       const items = e.clipboardData?.items;
 
@@ -459,6 +489,7 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                   qrModalOpen={qrModalOpen}
                   setQrModalOpen={setQrModalOpen}
                   handleFileUpload={handleFileUpload}
+                  handlePexelsOpen={handlePexelsOpen}
                   chatMode={chatMode}
                   setChatMode={setChatMode}
                   designScheme={designScheme}
@@ -498,7 +529,17 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
       </div>
     );
 
-    return <Tooltip.Provider delayDuration={200}>{baseChat}</Tooltip.Provider>;
+    return (
+      <Tooltip.Provider delayDuration={200}>
+        {baseChat}
+        <PexelsImageBrowser
+          isOpen={isPexelsOpen}
+          onClose={handlePexelsClose}
+          onImageSelect={handlePexelsImageSelect}
+          maxSelections={1}
+        />
+      </Tooltip.Provider>
+    );
   },
 );
 
